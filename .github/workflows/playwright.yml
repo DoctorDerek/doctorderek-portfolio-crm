@@ -1,16 +1,38 @@
 name: Playwright E2E Tests
+run-name: >-
+  ${{ github.event_name == 'deployment_status' &&
+    format('{0} deployment {1} ({2})', github.event.deployment.environment, github.event.deployment.id, github.event.deployment_status.state) ||
+    format('Check Preview for PR #{0}', github.event.number) }}
 
 on:
   deployment_status:
+  pull_request:
+    types: [opened, reopened, synchronize]
 
-permissions:
-  contents: read
-  pull-requests: write
-  id-token: write
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.head.sha ||
+      (github.event.deployment.environment == 'Preview' && github.event.deployment_status.state == 'success' && github.event.deployment.sha) ||
+      github.run_id }}
+  queue: max
+
+permissions: {}
 
 jobs:
   preview:
-    uses: DoctorDerek/DoctorDerekCICD/.github/workflows/playwright.yml@93e29ba0fcf1d35d8ff0040002816c36d763d966
+    if: github.event_name == 'deployment_status'
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    uses: DoctorDerek/DoctorDerekCICD/.github/workflows/playwright.yml@383dcd84ad171d48b475287edfb5154b84744e1a
     with:
       trusted-oidc: true
-      playwright-command: pnpm exec playwright test --pass-with-no-tests
+
+  recover:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      actions: write
+      deployments: read
+      pull-requests: read
+    uses: DoctorDerek/DoctorDerekCICD/.github/workflows/recover-playwright.yml@383dcd84ad171d48b475287edfb5154b84744e1a

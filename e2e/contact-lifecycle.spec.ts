@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import test from "./fixtures"
 
 test("creates updates deletes and resets local contacts", async ({
   browserName,

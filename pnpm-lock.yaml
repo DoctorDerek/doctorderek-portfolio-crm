@@ -105,6 +105,9 @@ importers:
       chrome-launcher:
         specifier: ^1
         version: 1.2.1(supports-color@7.2.0)
+      doctorderek-cicd:
+        specifier: git+https://github.com/DoctorDerek/DoctorDerekCICD.git#383dcd84ad171d48b475287edfb5154b84744e1a
+        version: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a(@playwright/test@1.61.1)
       eslint:
         specifier: ^9
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -1618,6 +1621,13 @@ packages:
 
   devtools-protocol@0.0.1704951:
     resolution: {integrity: sha512-GQhQOs9u/Mvm1zMtJIH872JS4AskuZdUSsPNPk4ChahtWAUqgz6atEtIsMt+nO7MqF1Ic4HxII/k8Cu36JivNg==}
+
+  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a:
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a}
+    version: 0.0.0
+    engines: {node: 24.x}
+    peerDependencies:
+      '@playwright/test': ^1
 
   doctrine@2.1.0:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
@@ -4728,6 +4738,11 @@ snapshots:
   devtools-protocol@0.0.1663043: {}
 
   devtools-protocol@0.0.1704951: {}
+
+  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a(@playwright/test@1.61.1):
+    dependencies:
+      '@playwright/test': 1.61.1
+      jiti: 2.7.0
 
   doctrine@2.1.0:
     dependencies:

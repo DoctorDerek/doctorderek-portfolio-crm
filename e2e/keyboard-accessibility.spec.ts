@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import test from "./fixtures"
 
 test("updates visible contact order from the keyboard and preserves it on reload", async ({
   page,

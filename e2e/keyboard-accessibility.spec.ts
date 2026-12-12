@@ -1,12 +1,10 @@
 import { expect } from "@playwright/test"
-import test from "./fixtures"
+import test, { openSeededCrm } from "./fixtures"
 
 test("updates visible contact order from the keyboard and preserves it on reload", async ({
   page,
 }) => {
-  await page.goto("/")
-  await page.evaluate(() => localStorage.clear())
-  await page.reload()
+  await openSeededCrm(page)
   const contactNames = page
     .getByRole("region", { name: "Contact results" })
     .locator("h3 > span:first-child")
@@ -21,7 +19,7 @@ test("updates visible contact order from the keyboard and preserves it on reload
 test("opens and dismisses the create dialog entirely from the keyboard", async ({
   page,
 }) => {
-  await page.goto("/")
+  await openSeededCrm(page)
 
   const createContactButton = page.getByRole("button", {
     name: "+ Add Contact",
@@ -71,7 +69,7 @@ test("operates and dismisses mobile navigation entirely from the keyboard", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/")
+  await openSeededCrm(page)
 
   const openNavigationButton = page.getByRole("button", {
     name: "Open navigation",
@@ -99,7 +97,7 @@ test("moves desktop filter navigation to its chosen destination", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto("/")
+  await openSeededCrm(page)
 
   const filterLink = page.getByRole("navigation").getByRole("link", {
     name: "Filter",

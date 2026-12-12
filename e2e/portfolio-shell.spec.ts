@@ -1,5 +1,5 @@
-import { expect } from "@playwright/test"
-import test from "./fixtures"
+import { expect, type Page } from "@playwright/test"
+import test, { expectSeededContacts, openSeededCrm } from "./fixtures"
 
 const persistedThemeTestCases = [
   {
@@ -28,15 +28,10 @@ const persistedThemeTestCases = [
   },
 ] as const
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/")
-  await page.evaluate(() => localStorage.clear())
-  await page.reload()
-})
-
 test("loads the public Portfolio CRM with seeded contacts", async ({
   page,
 }) => {
+  await openSeededCrm(page)
   await expect(page).toHaveTitle("Portfolio CRM by @DoctorDerek")
   await expect(
     page.getByText("Portfolio CRM", { exact: true }).first(),
@@ -47,7 +42,6 @@ test("loads the public Portfolio CRM with seeded contacts", async ({
     "href",
     "#main-content",
   )
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
   await expect(page.getByText("Jessica Christian")).toBeVisible()
 })
 
@@ -73,8 +67,7 @@ test("uses expanded, compact, and narrow header layouts", async ({ page }) => {
   })
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.reload()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await openSeededCrm(page)
 
   for (const desktopHeaderElement of [
     desktopAttribution,
@@ -104,8 +97,7 @@ test("uses expanded, compact, and narrow header layouts", async ({ page }) => {
   ).toBeLessThanOrEqual(1)
 
   await page.setViewportSize({ width: 1024, height: 768 })
-  await page.reload()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await expectSeededContacts(page)
 
   await expect(compactIdentity).toBeVisible()
   await expect(compactIdentity).toHaveCSS("text-transform", "none")
@@ -131,8 +123,7 @@ test("uses expanded, compact, and narrow header layouts", async ({ page }) => {
   ).toBeLessThanOrEqual(1)
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.reload()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await expectSeededContacts(page)
 
   await expect(compactIdentity).toBeVisible()
   await expect(desktopAttribution).toBeHidden()
@@ -189,8 +180,7 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport)
-    await page.goto("/")
-    await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+    await openSeededCrm(page)
 
     const documentWidth = await page.evaluate(() => ({
       documentScrollWidth: document.documentElement.scrollWidth,
@@ -206,10 +196,11 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport)
+    await openSeededCrm(page)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%"
     })
-    await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+    await expectSeededContacts(page)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(viewport.width)
@@ -243,7 +234,7 @@ for (const viewport of [
       ),
     ).toBeLessThanOrEqual(1)
     await dialog.getByRole("button", { name: "Submit", exact: true }).click()
-    await expect(dialog).toBeHidden()
+    await expect(dialog).toHaveCount(0)
     await expect(
       page.getByRole("heading", { name: "Enlarged Text", level: 3 }),
     ).toBeVisible()
@@ -260,8 +251,7 @@ test("serves immutable portraits without runtime transformations", async ({
       transformationRequests.push(request.url())
   })
 
-  await page.reload()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await openSeededCrm(page)
 
   const portraitSources = await page
     .locator("#main-content img[alt]")
@@ -286,8 +276,8 @@ test("serves immutable portraits without runtime transformations", async ({
 })
 
 test("switches theme through its accessible control", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("theme", "light"))
-  await page.reload()
+  await page.emulateMedia({ colorScheme: "light" })
+  await openSeededCrm(page)
 
   await page.getByRole("button", { name: "Use dark mode" }).click()
 
@@ -330,11 +320,11 @@ for (const {
     })
 
     await page.emulateMedia({ colorScheme })
-    await page.evaluate(
+    await page.addInitScript(
       (theme) => localStorage.setItem("theme", theme),
       storedTheme,
     )
-    await page.reload()
+    await openSeededCrm(page)
 
     const themeToggle = page.getByRole("button", {
       name: expectedAccessibleName,
@@ -355,12 +345,18 @@ for (const {
   })
 }
 
+async function openMobileNavigation(page: Page) {
+  await page.getByRole("button", { name: "Open navigation" }).click()
+  const menu = page.getByRole("dialog", { name: "Navigation" })
+  await expect(menu.getByRole("link", { name: "Filter" })).toBeVisible()
+}
+
 test("uses the browser reduced-motion preference without an app override", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.reload()
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" })
+  await openSeededCrm(page)
 
   await expect(page.getByLabel("Motion preference")).toHaveCount(0)
   await expect(page.locator("html")).not.toHaveAttribute(
@@ -384,7 +380,7 @@ test("uses the browser reduced-motion preference without an app override", async
     )
     .toBe("0s")
 
-  await page.getByRole("button", { name: "Open navigation" }).click()
+  await openMobileNavigation(page)
   await expect(page.locator("canvas")).toHaveCount(0)
 })
 
@@ -393,9 +389,9 @@ test("keeps decorative motion available when the browser allows it", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: "no-preference" })
-  await page.reload()
+  await openSeededCrm(page)
 
   await expect(page.getByLabel("Motion preference")).toHaveCount(0)
-  await page.getByRole("button", { name: "Open navigation" }).click()
+  await openMobileNavigation(page)
   await expect(page.locator("canvas")).toBeVisible()
 })

@@ -1,9 +1,8 @@
 import { expect } from "@playwright/test"
-import test from "./fixtures"
+import test, { expectSeededContacts, openSeededCrm } from "./fixtures"
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/")
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await openSeededCrm(page)
 })
 
 test("composes search age ranges and clear behavior", async ({ page }) => {
@@ -20,7 +19,7 @@ test("composes search age ranges and clear behavior", async ({ page }) => {
   await expect(page.getByText("Yohan Marion")).toBeVisible()
 
   await page.getByRole("button", { name: "Clear" }).click()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await expectSeededContacts(page)
 
   await page
     .getByRole("searchbox", { name: "Search contacts" })

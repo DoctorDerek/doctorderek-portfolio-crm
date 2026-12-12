@@ -1,28 +1,17 @@
 import { expect } from "@playwright/test"
-import test from "./fixtures"
+import test, { expectSeededContacts, openSeededCrm } from "./fixtures"
 
-test("creates updates deletes and resets local contacts", async ({
-  browserName,
-  page,
-}) => {
-  test.skip(
-    browserName === "firefox",
-    "Firefox intermittently misses the edit or delete dialog after saving a contact.",
-  )
-
-  await page.goto("/")
-  await page.evaluate(() => localStorage.clear())
-  await page.reload()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
-
+test("creates updates deletes and resets local contacts", async ({ page }) => {
   const pageErrors: string[] = []
   page.on("pageerror", (error) => pageErrors.push(error.message))
+  await openSeededCrm(page)
 
   await page.getByRole("button", { name: "+ Add Contact" }).click()
   await expect(
     page.getByText("Create Phone Book Entry", { exact: true }),
   ).toBeVisible()
-  await page.getByLabel("Email Address").fill("mapachito@example.com")
+  const email = "mapachito@example.com"
+  await page.getByLabel("Email Address").fill(email)
   await page.getByLabel("First Name").fill("Mapachito")
   await page.getByLabel("Last Name").fill("Austin")
   await page.getByLabel("Date of Birth - Month").fill("07")
@@ -38,24 +27,33 @@ test("creates updates deletes and resets local contacts", async ({
   ).toHaveCount(0)
   await page.getByRole("button", { name: "Submit", exact: true }).click()
 
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByText("Contact created.")).toBeVisible()
   await expect(
     page.getByText("Mapachito Austin", { exact: true }),
   ).toBeVisible()
   await expect(page.getByRole("status")).toHaveText("Showing 7 of 7 contacts")
 
+  const search = page.getByRole("searchbox", { name: "Search contacts" })
+  await search.fill(email)
+  await expect(page.getByRole("status")).toHaveText("Showing 1 of 7 contacts")
   await page.getByRole("button", { name: "Edit Mapachito Austin" }).click()
+  const editDialog = page.getByRole("dialog", {
+    name: "Update Phone Book Entry",
+  })
   await expect(
-    page.getByRole("region", { name: "Contact information" }),
+    editDialog.getByRole("region", { name: "Contact information" }),
   ).toBeVisible()
-  await page.getByLabel("First Name").fill("Mapachote")
+  const firstName = editDialog.getByLabel("First Name")
+  await expect(firstName).toHaveValue("Mapachito")
+  await firstName.fill("Mapachote")
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
     page.getByRole("region", { name: "Review and Submit" }),
   ).toBeVisible()
   await page.getByRole("button", { name: "Submit", exact: true }).click()
 
-  expect(pageErrors).toEqual([])
+  await expect(editDialog).toHaveCount(0)
   await expect(page.getByText("Contact updated.")).toBeVisible()
   await expect(
     page.getByText("Mapachote Austin", { exact: true }),
@@ -72,9 +70,12 @@ test("creates updates deletes and resets local contacts", async ({
     .getByRole("button", { name: "Delete contact", exact: true })
     .click()
 
+  await expect(deleteDialog).toHaveCount(0)
   await expect(page.getByText("Contact deleted.")).toBeVisible()
   await expect(page.getByText("Mapachote Austin", { exact: true })).toBeHidden()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await expect(page.getByRole("status")).toHaveText("Showing 0 of 6 contacts")
+  await search.clear()
+  await expectSeededContacts(page)
 
   await page
     .getByRole("button", {
@@ -85,5 +86,6 @@ test("creates updates deletes and resets local contacts", async ({
   await page.getByRole("button", { name: "Submit", exact: true }).click()
 
   await expect(page.getByText("Contacts reset.")).toBeVisible()
-  await expect(page.getByRole("status")).toHaveText("Showing 6 of 6 contacts")
+  await expectSeededContacts(page)
+  expect(pageErrors).toEqual([])
 })

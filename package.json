@@ -50,7 +50,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
     "@vitest/coverage-v8": "^4",
-    "doctorderek-cicd": "git+https://github.com/DoctorDerek/DoctorDerekCICD.git#383dcd84ad171d48b475287edfb5154b84744e1a",
+    "doctorderek-cicd": "git+https://github.com/DoctorDerek/DoctorDerekCICD.git#06222a4796577fab3ba5e0dba5974c0a22339f0d",
     "eslint": "^9",
     "eslint-config-flat-gitignore": "^2",
     "eslint-config-next": "^16",

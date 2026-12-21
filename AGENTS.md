@@ -40,7 +40,7 @@ Before planning and after compaction or a model change, read this guide, applica
 
 ## 4. TOOLING & PACKAGE MASTERY
 
-- **Runtime Environment:** Use the Node LTS version in `.node-version`. Use Corepack with the exact `pnpm` release and integrity hash pinned by `packageManager` in `package.json`. For approved pin updates, verify and use the latest compatible `pnpm` release (11 or newer). To initialize the environment on Windows, use this exact command: `Set-ExecutionPolicy Bypass -Scope Process -Force; fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use; corepack enable pnpm; pnpm --version`
+- **Runtime Environment:** Use the Node LTS version in `.node-version`. Use Corepack with the exact `pnpm` release and integrity hash pinned by `packageManager` in `package.json`. For approved pin updates, verify and use the latest stable `pnpm` release, including major upgrades. To initialize the environment on Windows, use this exact command: `Set-ExecutionPolicy Bypass -Scope Process -Force; fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use; corepack enable pnpm; pnpm --version`
 - **The `^MAJOR` Package Law:** When modifying `package.json`, you MUST manually edit the file to use bare `^MAJOR` versions. Let the `pnpm` lockfile handle exact minor/patch pinning. Be sure to run `pnpm install` afterwards to update the lockfile.
   - _Zero-major exception:_ Packages starting with `0` do not follow semver safely; they MUST use `^0.MINOR.PATCH`.
 - **Package Verification:** Never hallucinate package versions. Execute `pnpm info <package> version` in the terminal to verify factual data before updating lockfiles.

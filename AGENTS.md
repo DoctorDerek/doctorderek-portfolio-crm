@@ -40,7 +40,7 @@ Before planning and after compaction or a model change, read this guide, applica
 
 ## 4. TOOLING & PACKAGE MASTERY
 
-- **Runtime Environment:** You must utilize Node LTS (via the `.node-version` file) and the exact `pnpm` release pinned with its integrity hash in the `packageManager` field of `package.json` through Corepack. When updating that pin, use the latest `pnpm` meeting the minimum major required by the QREAM Portfolio Orchestrator. To initialize the environment on Windows, use this exact command: `Set-ExecutionPolicy Bypass -Scope Process -Force; fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use; corepack enable pnpm; pnpm --version`
+- **Runtime Environment:** Use the Node LTS version in `.node-version`. Use Corepack with the exact `pnpm` release and integrity hash pinned by `packageManager` in `package.json`. For approved pin updates, verify and use the latest compatible `pnpm` release (11 or newer). To initialize the environment on Windows, use this exact command: `Set-ExecutionPolicy Bypass -Scope Process -Force; fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use; corepack enable pnpm; pnpm --version`
 - **The `^MAJOR` Package Law:** When modifying `package.json`, you MUST manually edit the file to use bare `^MAJOR` versions. Let the `pnpm` lockfile handle exact minor/patch pinning. Be sure to run `pnpm install` afterwards to update the lockfile.
   - _Zero-major exception:_ Packages starting with `0` do not follow semver safely; they MUST use `^0.MINOR.PATCH`.
 - **Package Verification:** Never hallucinate package versions. Execute `pnpm info <package> version` in the terminal to verify factual data before updating lockfiles.
@@ -48,7 +48,7 @@ Before planning and after compaction or a model change, read this guide, applica
 
 ## 5. THE CODING PILLARS OF MQA (MINIMUM QREAM ARCHITECTURE)
 
-You will strictly adhere to all current coding pillars in the Core/Coding Constitution when writing or reviewing any code. Read the complete current Constitution or its verified mirror for the governing rules and exceptions. At 2CHECK and 4CHECK, use the live pillar numbers and names, record task-specific evidence, and identify any remaining gaps. A prose-only modified Forge may use a brief applicability note.
+You will strictly adhere to all current coding pillars in the Core/Coding Constitution when writing or reviewing any code. Read the complete current Constitution or its verified mirror for the governing rules and exceptions. At 2CHECK and 4CHECK, identify each pillar by name, record task-specific evidence, and identify any remaining gaps. A prose-only modified Forge may use a brief applicability note.
 
 1. **The Pillar of Good Taste and Quality Over All Other Concerns (QREAM):** Flawless UI/UX, mobile responsiveness, and accessibility are absolute mandates. Before an action commits, show the facts and controls the user needs to decide. Give a second view or an occupied row a distinct purpose. Verify that the action and its outcome remain understandable as space and input change.
 2. **The Pillar of Elegant Simplicity (Anti-Over-Engineering):** Execute the most direct, readable solution; over-engineering and speculative future-proofing are banned.
